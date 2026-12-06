@@ -1,0 +1,581 @@
+/* =====================================================================
+   styles.css — shared design language for every scene.
+   Scene accents come from --accent (an "r g b" triple set by main.js).
+   ===================================================================== */
+
+:root {
+  --bg: #05070f;
+  --text: #e9edf7;
+  --muted: #b6bfd4;
+  --panel: rgba(8, 12, 26, 0.8);
+  --panel-border: rgba(170, 195, 255, 0.16);
+  --accent: 125 211 252;
+  --radius: 22px;
+  --font: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 1.0625rem;
+  line-height: 1.7;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+a {
+  color: rgb(var(--accent));
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+}
+
+a:hover {
+  text-decoration-thickness: 2px;
+}
+
+:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+.sr-only {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 50;
+  padding: 0.6rem 1rem;
+  min-height: 44px;
+  border-radius: 999px;
+  border: 1px solid rgb(var(--accent) / 0.6);
+  background: #0b1020;
+  cursor: pointer;
+  transform: translateY(-200%);
+  transition: transform 0.2s;
+}
+
+.skip-link:focus-visible {
+  transform: none;
+}
+
+.noscript {
+  position: fixed;
+  inset: auto 1rem 1rem;
+  padding: 1rem 1.25rem;
+  border-radius: 14px;
+  background: #101830;
+  z-index: 60;
+}
+
+/* ---------- Layers ---------- */
+
+#vacuum,
+#field {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 0;
+}
+
+#scene-root {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  padding: 4.75rem 1rem 1.5rem;
+  outline: none;
+  transition:
+    opacity 0.45s ease,
+    filter 0.45s ease;
+}
+
+/* margin:auto centers without clipping the top when content overflows */
+#scene-root > * {
+  margin: auto;
+}
+
+#scene-root.is-leaving,
+#scene-root.is-entering {
+  opacity: 0;
+  filter: blur(6px);
+}
+
+/* ---------- Settings toggles ---------- */
+
+.controls {
+  position: fixed;
+  top: 0.75rem;
+  right: 0.75rem;
+  z-index: 10;
+  display: flex;
+  gap: 0.5rem;
+}
+
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0.45rem 0.95rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(8, 12, 26, 0.65);
+  backdrop-filter: blur(8px);
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background 0.25s,
+    border-color 0.25s;
+}
+
+.toggle:hover {
+  border-color: rgb(var(--accent) / 0.6);
+}
+
+.toggle svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+
+/* Switch-style state indicator */
+.toggle__state {
+  position: relative;
+  width: 28px;
+  height: 16px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  flex: none;
+  transition: background 0.25s;
+}
+
+.toggle__state::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.25s var(--ease-out);
+}
+
+.toggle[aria-pressed="true"] {
+  border-color: rgb(var(--accent) / 0.7);
+  background: rgb(var(--accent) / 0.16);
+}
+
+.toggle[aria-pressed="true"] .toggle__state {
+  background: rgb(var(--accent));
+}
+
+.toggle[aria-pressed="true"] .toggle__state::after {
+  transform: translateX(12px);
+  background: #05070f;
+}
+
+/* ---------- Panels ---------- */
+
+.panel {
+  width: min(100%, 44rem);
+  max-height: calc(100vh - 6.5rem);
+  max-height: calc(100dvh - 6.5rem);
+  display: flex;
+  flex-direction: column;
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  border-radius: var(--radius);
+  backdrop-filter: blur(16px) saturate(1.2);
+  -webkit-backdrop-filter: blur(16px) saturate(1.2);
+  box-shadow:
+    0 30px 80px rgba(0, 0, 0, 0.5),
+    0 0 60px rgb(var(--accent) / 0.07);
+  overflow: hidden;
+  transition:
+    opacity 0.7s ease,
+    transform 0.7s var(--ease-out),
+    filter 0.7s ease;
+}
+
+.panel.is-dissolving {
+  opacity: 0;
+  transform: scale(0.94);
+  filter: blur(12px);
+}
+
+.panel__header {
+  padding: 2rem 2.25rem 0.5rem;
+}
+
+.panel__scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.75rem 2.25rem 1.5rem;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(var(--accent) / 0.4) transparent;
+  /* Fade text out softly under the header and footer edges */
+  mask-image: linear-gradient(to bottom, transparent 0, #000 0.9rem, #000 calc(100% - 1.25rem), transparent 100%);
+}
+
+.panel__scroll:focus-visible {
+  outline-offset: -3px;
+}
+
+.panel__footer {
+  display: flex;
+  justify-content: center;
+  padding: 0.75rem 2.25rem 1.5rem;
+}
+
+.eyebrow {
+  margin: 0 0 0.5rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+
+h1 {
+  margin: 0 0 0.25rem;
+  font-size: clamp(1.85rem, 4.2vw, 2.6rem);
+  font-weight: 600;
+  background: linear-gradient(100deg, #fff 30%, rgb(var(--accent)));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+h1:focus {
+  outline: none;
+}
+
+h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.prose p {
+  max-width: 65ch;
+  margin: 0 0 1.1em;
+}
+
+.text-btn {
+  min-height: 44px;
+  padding: 0.25rem 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 0.9rem;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+  cursor: pointer;
+}
+
+.text-btn:hover {
+  color: var(--text);
+}
+
+kbd {
+  display: inline-block;
+  min-width: 1.7em;
+  padding: 0.05em 0.45em;
+  font-family: var(--mono);
+  font-size: 0.82em;
+  line-height: 1.5;
+  text-align: center;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-bottom-width: 2px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+/* Inline in-site link (e.g. card games -> Games bubble) */
+.inline-link {
+  text-decoration-style: dotted;
+}
+
+.inline-link::after {
+  content: "";
+  display: inline-block;
+  width: 0.5em;
+  height: 0.5em;
+  margin-left: 0.3em;
+  vertical-align: 0.15em;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff, rgb(var(--accent)) 60%);
+  box-shadow: 0 0 8px rgb(var(--accent));
+}
+
+/* ---------- Reveal ---------- */
+
+.reveal {
+  opacity: 0;
+  transform: translateY(10px);
+  transition:
+    opacity 1s ease,
+    transform 1s var(--ease-out);
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---------- Welcome ---------- */
+
+/* ---------- Bubbles ----------
+   The <button> is the hit area and focus target; the visual is a LatticeOrb
+   canvas (main.js) that overflows the button so the blob's halo can spread.
+   Orbs are dense, slowly evolving lumps with hot cores — deliberately
+   unlike the faint, short-lived particle flicker of the field. */
+
+.bubble {
+  --b-size: 140px;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  width: var(--b-size);
+  height: var(--b-size);
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+  transition: transform 0.45s var(--ease-out);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.bubble__orb {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 180%;
+  height: 180%;
+  transform: translate(-50%, -50%);
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* Label sits on a dark glass pill so it stays readable over bright cores. */
+.bubble__label {
+  padding: 0.3rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(4, 8, 20, 0.55);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+  transition:
+    background 0.3s,
+    border-color 0.3s;
+}
+
+.bubble:hover,
+.bubble:focus-visible {
+  transform: scale(1.06);
+}
+
+.bubble:hover .bubble__label,
+.bubble:focus-visible .bubble__label {
+  background: rgba(4, 8, 20, 0.72);
+  border-color: rgba(255, 255, 255, 0.4);
+}
+
+.bubble:focus-visible {
+  outline: none;
+}
+
+.bubble:focus-visible .bubble__label {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+
+.bubble:active {
+  transform: scale(0.98);
+}
+
+.bubble--begin {
+  --b-size: 170px;
+}
+
+/* Fallback when WebGL is unavailable: a soft static orb */
+.bubble--flat {
+  background: radial-gradient(circle at 40% 35%, rgb(var(--accent) / 0.55), rgb(var(--accent) / 0.12) 60%, transparent 72%);
+}
+
+.bubble--flat .bubble__orb {
+  display: none;
+}
+
+.bubble--begin .bubble__label {
+  font-size: 1.1rem;
+  letter-spacing: 0.03em;
+  padding: 0.4rem 1.1rem;
+}
+
+/* ---------- Welcome layout ----------
+   The panel does not clip, so the Begin orb's glow can spill past its edge;
+   the scroll area still clips its own text. */
+
+.panel--welcome {
+  overflow: visible;
+}
+
+/* Bottom padding leaves room for the orb canvas, which overflows the button by 40%. */
+.panel--welcome .panel__footer {
+  padding-top: 0.25rem;
+  padding-bottom: calc(var(--begin-overhang, 68px) - 1.5rem);
+}
+
+/* ---------- Placeholder scenes (replaced in Stages 3–4) ---------- */
+
+.panel--stub {
+  overflow: visible;
+}
+
+.panel--stub .panel__footer {
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding-top: 2rem;
+  padding-bottom: 3rem;
+}
+
+/* ---------- Reduced motion ----------
+   The .reduce-motion class follows prefers-reduced-motion and the toggle. */
+
+.reduce-motion *,
+.reduce-motion *::before,
+.reduce-motion *::after {
+  animation: none !important;
+  transition-duration: 0.01ms !important;
+}
+
+/* ---------- Short windows: give the reading area more room ---------- */
+
+@media (max-height: 720px) {
+  .bubble--begin {
+    --b-size: 140px;
+  }
+
+  .panel--welcome {
+    --begin-overhang: 56px;
+  }
+
+  .panel__header {
+    padding-top: 1.4rem;
+  }
+}
+
+/* ---------- Small screens ---------- */
+
+@media (max-width: 600px) {
+  body {
+    font-size: 1rem;
+  }
+
+  #scene-root {
+    padding: 4.25rem 0.6rem 0.75rem;
+  }
+
+  .panel {
+    max-height: calc(100vh - 5rem);
+    max-height: calc(100dvh - 5rem);
+    border-radius: 18px;
+  }
+
+  .panel__header {
+    padding: 1.4rem 1.25rem 0.25rem;
+  }
+
+  .panel__scroll {
+    padding: 0.5rem 1.25rem 1.25rem;
+  }
+
+  .panel__footer {
+    padding: 0.5rem 1.25rem 1rem;
+  }
+
+  /* Icon-only toggles in the top bar; labels stay available to screen readers */
+  .controls .toggle__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .controls .toggle {
+    padding: 0.45rem 0.7rem;
+  }
+
+  .bubble--begin {
+    --b-size: 140px;
+  }
+
+  .panel--welcome {
+    --begin-overhang: 56px;
+  }
+}

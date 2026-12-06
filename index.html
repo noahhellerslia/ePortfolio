@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>ePortfolio</title>
+    <!-- TODO: write a one-sentence description of the portfolio for search results and link previews. -->
+    <meta name="description" content="" />
+    <meta name="theme-color" content="#05070f" />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300..700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <!-- A button, not an anchor: in-page anchors would collide with hash routing. -->
+    <button type="button" class="skip-link" id="skip-link" data-ui="skipLink"></button>
+
+    <!-- Decorative background: WebGL lattice-QCD vacuum, with virtual particle pairs drawn over it -->
+    <canvas id="vacuum" aria-hidden="true"></canvas>
+    <canvas id="field" aria-hidden="true"></canvas>
+
+    <!-- Sound / reduced-motion toggles, filled by main.js -->
+    <div class="controls" id="controls" role="group"></div>
+
+    <!-- The active scene renders here -->
+    <main id="scene-root" tabindex="-1"></main>
+
+    <div id="announcer" class="sr-only" aria-live="polite"></div>
+
+    <noscript>
+      <div class="noscript">
+        This portfolio uses JavaScript for its navigation and animated background. Please enable JavaScript to view it.
+      </div>
+    </noscript>
+
+    <script src="content.js"></script>
+    <script src="main.js"></script>
+  </body>
+</html>
