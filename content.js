@@ -783,7 +783,7 @@ window.SITE = {
         {
           visual: "algorithmists",
           title: "Quantum algorithm work",
-          body: "Quantum algorithm scientists design procedures that a quantum computer could run—and ask how hard they are to simulate classically.",
+          body: "Quantum algorithm scientists design circuits that a quantum computer could run and ask how it performs better than classical algorithms.",
         },
         {
           visual: "simulators",

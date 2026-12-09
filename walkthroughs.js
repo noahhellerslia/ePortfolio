@@ -443,6 +443,46 @@ window.ArtifactWalkthrough = (() => {
       ctx.fillText(text, bx, by);
       ctx.restore();
     }
+
+    // 6. Floating action button anchors near the pions (left) and readout edge (right).
+    if (extra?.anchors) {
+      const launchPt = proj(startX, 0.36, 0.04);
+      const pionBtnY = launchPt.y + 26;
+      extra.anchors.pion = { x: launchPt.x, y: pionBtnY };
+
+      if (!active) {
+        const tailPt = proj(startX, 0.2, 0.04);
+        ctx.save();
+        ctx.globalAlpha = enter * 0.55;
+        ctx.strokeStyle = rgba([244, 114, 182], 0.8);
+        ctx.lineWidth = 1.2;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(tailPt.x, tailPt.y + 10);
+        ctx.lineTo(launchPt.x, pionBtnY - 22);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      if (momentumMode) {
+        const edgePt = proj(edgeX, 0.08, 0);
+        const rightPt = proj(edgeX + 0.56, 0.08, 0);
+        const posterX = Math.max(rightPt.x + 12, rect.right + 16);
+        const posterY = rightPt.y;
+        extra.anchors.poster = { x: posterX, y: posterY };
+
+        ctx.save();
+        ctx.globalAlpha = enter * 0.5;
+        ctx.strokeStyle = rgba([125, 211, 252], 0.78);
+        ctx.lineWidth = 1.2;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(edgePt.x + 12, edgePt.y);
+        ctx.lineTo(posterX - 88, posterY);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
     ctx.restore();
   }
 
@@ -1158,54 +1198,31 @@ window.ArtifactWalkthrough = (() => {
 
     "quantum-multiplication:learned"(ctx, w, h, t, age, calm) {
       const P = DIORAMA_PALETTES.gold;
-      const S = createStage(ctx, w, h, P, t, age, calm, { yaw: 0.26, pitch: 0.24, yawAmp: 0.09 });
-      S.floor(-0.82, 1.72, 0.34);
+      const S = createStage(ctx, w, h, P, t, age, calm, { yaw: 0.24, pitch: 0.22, yawAmp: 0.08 });
+      S.floor(-0.82, 1.6, 0.32);
 
-      // Left: older 2014 paper circuit being revisited
-      S.frameImage("assets/constant-multiplication/mogensen-fig3-state-transition.png", -0.98, 0.08, 0.04, 0.94, 0.42, { rotY: 0.24, glowColor: P.primary });
-      S.label(-0.98, -0.32, 0.04, "2014 paper", P.bright, 11, 0.88);
+      // Left: 2014 paper circuit being revisited
+      S.frameImage("assets/constant-multiplication/mogensen-fig3-state-transition.png", -0.86, 0.06, 0.02, 0.98, 0.44, { rotY: 0.2, glowColor: P.primary });
+      S.label(-0.86, -0.36, 0.02, "2014 paper", P.bright, 11, 0.88);
 
-      // Center: re-evaluation lens separating why an approach works vs. where it is limited
-      const lensX = -0.1, lensY = 0.08;
-      const spin = calm ? 0 : Math.sin(t * 1.1) * 0.03;
-      S.ring(lensX, lensY + spin, 0, 0.27, "x", P.bright, 2.1, 0.9);
-      S.ring(lensX, lensY + spin, 0, 0.19, "x", P.white, 1.2, 0.55);
-      S.sphere(lensX, lensY + spin, 0, 0.075, P.primary, 0.95, 1.4);
-      S.label(lensX, -0.36, 0, "re-evaluate", P.white, 10, 0.82);
+      // Center: clean re-evaluation ring
+      const bob = calm ? 0 : Math.sin(t * 1.1) * 0.03;
+      S.ring(0, 0.06 + bob * 0.5, 0, 0.24, "x", P.bright, 2.0, 0.88);
+      S.label(0, -0.36, 0, "re-evaluate", P.white, 10, 0.82);
 
-      // Beam from paper into the lens
-      S.line([-0.5, 0.08, 0.03], [lensX - 0.04, lensY, 0], P.bright, 2.2, 0.82);
-      const uIn = calm ? 0.5 : (t * 0.72) % 1;
-      S.sphere(lerp(-0.5, lensX - 0.04, uIn), 0.08, lerp(0.03, 0, uIn), 0.034, P.bright, 0.95, 1.0);
+      // Single clean flow line from paper through lens to improvement
+      S.line([-0.34, 0.06, 0.02], [0.56, 0.06, 0], P.bright, 2.0, 0.78);
+      const u = calm ? 0.52 : (t * 0.55) % 1;
+      S.sphere(lerp(-0.34, 0.56, u), 0.06, lerp(0.02, 0, u), 0.036, u > 0.4 ? P.ok : P.bright, 0.96, 1.2);
 
-      // Two analytical curves: upper = why it works (green), lower = its limits (coral)
-      const worksPts = [], limitsPts = [];
-      const rightX = 0.9;
-      for (let i = 0; i <= 18; i++) {
-        const u = i / 18;
-        const x = lerp(lensX + 0.04, rightX - 0.2, u);
-        const arch = Math.sin(u * Math.PI);
-        worksPts.push([x, lensY + 0.38 * arch + 0.04 * u, 0.14 * arch]);
-        limitsPts.push([x, lensY - 0.38 * arch - 0.04 * u, -0.14 * arch]);
-      }
-      S.curve(worksPts, P.ok, 2.5, 0.92);
-      S.curve(limitsPts, P.hot, 2.1, 0.85, [5, 5]);
-      S.label(0.32, 0.56, 0.14, "why it works", P.ok, 11, 0.94);
-      S.label(0.32, -0.4, -0.14, "its limits", P.hot, 11, 0.9);
-
-      const uFlow = calm ? 0.52 : (t * 0.62) % 1;
-      const fIdx = Math.min(worksPts.length - 1, Math.floor(uFlow * (worksPts.length - 1)));
-      S.sphere(worksPts[fIdx][0], worksPts[fIdx][1], worksPts[fIdx][2], 0.038, P.ok, 0.96, 1.1);
-      S.sphere(limitsPts[fIdx][0], limitsPts[fIdx][1], limitsPts[fIdx][2], 0.034, P.hot, 0.92, 0.95);
-
-      // Right: both insights converge into an ascending cluster of new improvements
-      const bob = calm ? 0 : Math.sin(t * 1.4) * 0.035;
-      S.ring(rightX, -0.34, 0, 0.34, "y", P.ok, 1.3, 0.45);
-      S.box(rightX - 0.13, -0.1 + bob * 0.4, 0.08, 0.2, 0.2, 0.2, P.primary, 0.32, P.bright, 0.9);
-      S.box(rightX + 0.13, -0.1 - bob * 0.4, -0.08, 0.2, 0.2, 0.2, P.accent, 0.3, P.white, 0.86);
-      S.box(rightX, 0.16 + bob, 0, 0.24, 0.24, 0.24, P.ok, 0.36, P.bright, 0.96);
-      S.sphere(rightX, 0.46 + bob * 1.2, 0, 0.075, P.bright, 0.98, 1.85);
-      S.label(rightX, -0.5, 0, "new improvements", P.bright, 11, 0.94, 700);
+      // Right: single radiant crystal representing new improvements
+      const rx = 0.86, ry = 0.08 + bob, r = 0.27;
+      const v = [[rx, ry + r, 0], [rx, ry - r, 0], [rx + r, ry, 0], [rx - r, ry, 0], [rx, ry, r], [rx, ry, -r]];
+      [[0, 2, 4], [0, 4, 3], [0, 3, 5], [0, 5, 2], [1, 2, 4], [1, 4, 3], [1, 3, 5], [1, 5, 2]].forEach((tr) => {
+        S.poly(tr.map((i) => v[i]), P.ok, 0.22, P.bright, 0.9, 1.15);
+      });
+      S.sphere(rx, ry, 0, 0.075, P.bright, 0.98, 1.65);
+      S.label(rx, -0.36, 0, "new improvements", P.ok, 11, 0.94, 700);
       S.render();
     },
   });
@@ -1260,26 +1277,42 @@ window.ArtifactWalkthrough = (() => {
 
     "qfirenet:qfirenet-goal"(ctx, w, h, t, age, calm) {
       const P = DIORAMA_PALETTES.ember;
-      const S = createStage(ctx, w, h, P, t, age, calm, { yaw: 0.42, pitch: 0.28 });
-      S.floor(-0.82, 1.6, 0.32);
-      const slabs = [
-        { x: -1.05, s: 0.68, col: P.accent },
-        { x: -0.62, s: 0.48, col: P.accent },
-        { x: 0.0, s: 0.36, col: P.primary, quantum: true },
-        { x: 0.62, s: 0.48, col: P.hot },
-        { x: 1.05, s: 0.68, col: P.hot },
-      ];
-      slabs.forEach((b, i) => {
-        S.box(b.x, 0.02, 0, b.quantum ? 0.38 : 0.14, b.s, b.s, b.col, b.quantum ? 0.32 : 0.18, b.quantum ? P.bright : b.col, 0.88);
-        if (i < slabs.length - 1) S.line([b.x + 0.1, 0.02, 0], [slabs[i + 1].x - 0.1, 0.02, 0], P.bright, 1.6, 0.55);
-      });
-      for (let p = 0; p < 3; p++) {
-        const x = lerp(-1.12, 1.12, calm ? 0.5 : (t * 0.42 + p / 3) % 1);
-        S.sphere(x, 0.02, 0, 0.048, Math.abs(x) < 0.25 ? P.bright : P.white, 0.95, 1.3);
-      }
-      S.label(-0.84, -0.58, 0, "classical", P.accent, 11, 0.8);
-      S.label(0, -0.58, 0, "quantum core", P.bright, 12, 0.92);
-      S.label(0.84, -0.58, 0, "fire mask", P.hot, 11, 0.8);
+      const S = createStage(ctx, w, h, P, t, age, calm, { yaw: 0.22, pitch: 0.18, yawAmp: 0.07 });
+      S.floor(-0.86, 1.75, 0.35);
+
+      // Left: Classical U-Net (Fig. 4 ML architecture) with encoder/decoder layers, skip connections, and quantum bottleneck at the bottom
+      S.frameImage("assets/qfirenet/unet-architecture.svg", -0.66, 0.06, 0.04, 1.38, 1.16, { rotY: 0.15, glowColor: P.accent });
+      S.label(-0.66, -0.63, 0.04, "classical U-Net + quantum bottleneck", P.white, 10.5, 0.9);
+
+      // Right: Original paper-grounded quantum circuits (excluding Figure 4's legacy circuits)
+      S.frameImage("assets/qfirenet/original-qufex-8-qubit.png", 0.78, 0.36, 0.04, 0.78, 0.7, { rotY: -0.15, glowColor: P.primary });
+      S.label(0.78, -0.05, 0.04, "original QuFeX", P.bright, 10.5, 0.92);
+      S.frameImage("assets/qfirenet/original-qbnet.png", 0.78, -0.36, 0.06, 1.06, 0.5, { rotY: -0.15, glowColor: P.primary });
+      S.label(0.78, -0.68, 0.06, "original QB-Net", P.bright, 10.5, 0.92);
+
+      // Glowing amber connector from the Quantum Bottleneck at the bottom of the U-Net to both original circuits
+      const cU = Math.cos(0.15), sU = Math.sin(0.15);
+      const bnAnchor = [-0.66 + 0.16 * cU + 0.04 * sU, -0.41, 0.04 - 0.16 * sU + 0.04 * cU];
+      const elbow = [0.14, -0.41, 0.06];
+      const toQufex = [0.36, 0.34, 0.05];
+      const toQbnet = [0.24, -0.36, 0.06];
+      const topCurve = (pts, width = 2.1, alpha = 0.92) => {
+        const projPts = pts.map((p) => S.project(p[0], p[1], p[2]));
+        S.push(0.55, () => {
+          ctx.save();
+          ctx.strokeStyle = rgba(P.primary, alpha * S.enter);
+          ctx.lineWidth = Math.max(1, width * projPts[0].k);
+          ctx.lineCap = "round";
+          ctx.lineJoin = "round";
+          ctx.beginPath();
+          projPts.forEach((p, i) => (i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+          ctx.stroke();
+          ctx.restore();
+        });
+      };
+      topCurve([bnAnchor, elbow, [0.14, 0.34, 0.05], toQufex], 2.2, 0.9);
+      topCurve([elbow, toQbnet], 2.2, 0.9);
+      S.label(0.14, -0.02, 0.07, "quantum bottleneck", P.bright, 9.5, 0.88);
       S.render();
     },
 
@@ -1489,15 +1522,18 @@ window.ArtifactWalkthrough = (() => {
 
     "games:invent"(ctx, w, h, t, age, calm) {
       const P = DIORAMA_PALETTES.tropical;
-      const S = createStage(ctx, w, h, P, t, age, calm, { yaw: 0.42, pitch: 0.3 });
-      S.floor(-0.82, 1.6, 0.32);
-      S.sphere(0, 0.05, 0, 0.2, P.accent, 0.95, 2.0);
-      S.ring(0, 0.05, 0, 0.52, "z", P.bright, 1.6, 0.6);
-      for (let i = 0; i < 7; i++) {
-        const a = (i / 7) * TAU + (calm ? 0 : t * 0.55);
-        drawCard3D(S, Math.cos(a) * 0.76, 0.05 + Math.sin(a * 2) * 0.22, Math.sin(a) * 0.76, 0.26, 0.38, a * 0.35, i % 2 === 0 ? P.primary : P.accent, P.bright, 0.3);
+      const S = createStage(ctx, w, h, P, t, age, calm, { yaw: 0.26, pitch: 0.24, yawAmp: 0.09 });
+      S.floor(-0.84, 1.68, 0.33);
+      S.frameImage("assets/games/freaky-tiki-cart.jpg", -0.58, 0.08, 0.04, 1.32, 0.99, { rotY: 0.18, glowColor: P.accent, cover: true });
+      S.label(-0.58, -0.54, 0.04, "the Freaky Tiki golf cart", P.white, 11, 0.9);
+      const cx = 0.72;
+      S.sphere(cx, 0.06, -0.02, 0.16, P.accent, 0.95, 1.8);
+      S.ring(cx, 0.06, -0.02, 0.42, "z", P.bright, 1.5, 0.6);
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * TAU + (calm ? 0 : t * 0.55);
+        drawCard3D(S, cx + Math.cos(a) * 0.52, 0.06 + Math.sin(a * 2) * 0.16, -0.02 + Math.sin(a) * 0.52, 0.21, 0.31, a * 0.35, i % 2 === 0 ? P.primary : P.accent, P.bright, 0.3);
       }
-      S.label(0, 0.72, 0, "Freaky Tiki", P.bright, 15, 0.95, 700);
+      S.label(cx, 0.64, -0.02, "Freaky Tiki", P.bright, 14, 0.95, 700);
       S.render();
     },
 
@@ -1555,7 +1591,7 @@ window.ArtifactWalkthrough = (() => {
       S.render();
     },
 
-    "games:live-link"(ctx, w, h, t, age, calm) {
+    "games:live-link"(ctx, w, h, t, age, calm, extra) {
       const P = DIORAMA_PALETTES.tropical;
       const S = createStage(ctx, w, h, P, t, age, calm, { yaw: 0.38, pitch: 0.26 });
       S.floor(-0.82, 1.55, 0.31);
@@ -1570,8 +1606,10 @@ window.ArtifactWalkthrough = (() => {
         for (let s = 0; s <= 16; s++) { const k = s / 16; arc.push([lerp(n[0], next[0], k) * 1.15, lerp(n[1], next[1], k) + Math.sin(k * Math.PI) * 0.24, lerp(n[2], next[2], k) * 1.15]); }
         S.curve(arc, P.bright, 1.6, 0.65);
       });
-      const host = (window.SITE?.artifacts?.find((a) => a.id === "games")?.cta?.url || "").replace(/^https?:\/\//, "");
-      if (host) S.label(0, -0.68, 0, host, P.bright, 14, 0.95, 700);
+      if (extra?.anchors) {
+        const linkPt = S.project(0, -0.72, 0);
+        extra.anchors.liveLink = { x: linkPt.x, y: linkPt.y };
+      }
       S.render();
     },
 
@@ -1579,33 +1617,75 @@ window.ArtifactWalkthrough = (() => {
       const P = DIORAMA_PALETTES.tropical;
       const S = createStage(ctx, w, h, P, t, age, calm, { yaw: 0.3, pitch: 0.3 });
       S.floor(-0.84, 1.65, 0.33);
-      S.frameImage("assets/games/thumbs/golf-home-screen.jpg", -0.66, 0.26, -0.18, 1.16, 0.74, { rotY: 0.22, glowColor: P.gold, cover: true });
-      S.frameImage("assets/games/thumbs/golf-initial-peek.jpg", 0.68, 0.16, 0.08, 1.16, 0.74, { rotY: -0.22, glowColor: P.primary, cover: true });
-      S.ring(0, -0.52, 0.15, 0.76, "y", P.primary, 1.5, 0.45);
+      S.frameImage("assets/games/thumbs/golf-home-screen.jpg", -0.66, 0.28, -0.22, 1.16, 0.74, { rotY: 0.22, glowColor: P.gold, cover: true });
+      S.frameImage("assets/games/thumbs/golf-initial-peek.jpg", 0.68, 0.18, 0.04, 1.16, 0.74, { rotY: -0.22, glowColor: P.primary, cover: true });
+      S.ring(0, -0.51, 0.17, 0.86, "y", P.primary, 1.5, 0.45);
       S.sphere(0, 0.76, -0.4, 0.11, P.gold, 0.95, 1.6);
-      [[-0.28, 0.12], [0.28, 0.12]].forEach(([x, z], i) => {
-        const y = -0.36 + (calm ? 0 : Math.sin(t * 1.6 + i) * 0.04);
+      // 2x2 Golf hand grid: back row (further from screen) = 2 stable, non-floating facedown cards
+      [[-0.26, -0.08], [0.26, -0.08]].forEach(([x, z]) => {
+        const y = -0.48;
+        S.box(x, y, z, 0.32, 0.04, 0.4, [24, 52, 68], 0.52, P.primary, 0.92);
+        // Subtle facedown card-back inset border and center diamond on top face
+        const ty = y + 0.022;
+        S.poly(
+          [[x - 0.11, ty, z - 0.15], [x + 0.11, ty, z - 0.15], [x + 0.11, ty, z + 0.15], [x - 0.11, ty, z + 0.15]],
+          P.primary, 0.14, P.primary, 0.72, 0.9
+        );
+        S.poly(
+          [[x, ty + 0.002, z - 0.06], [x + 0.05, ty + 0.002, z], [x, ty + 0.002, z + 0.06], [x - 0.05, ty + 0.002, z]],
+          P.bright, 0.32, P.white, 0.75, 0.85
+        );
+      });
+      // Front row (closer to screen) = 2 floating peek cards
+      [[-0.26, 0.42], [0.26, 0.42]].forEach(([x, z], i) => {
+        const y = -0.34 + (calm ? 0 : Math.sin(t * 1.6 + i) * 0.04);
         S.box(x, y, z, 0.32, 0.04, 0.4, P.gold, 0.34, P.white, 0.9);
       });
-      S.label(0, -0.7, 0.15, "Golf · in development", P.gold, 12, 0.88);
+      S.label(0, -0.72, 0.17, "Golf · in development", P.gold, 12, 0.88);
       S.render();
     },
 
     "games:learned"(ctx, w, h, t, age, calm) {
       const P = DIORAMA_PALETTES.tropical;
-      const S = createStage(ctx, w, h, P, t, age, calm, { yaw: 0.38, pitch: 0.28 });
-      S.floor(-0.82, 1.55, 0.31);
-      const pts = [[-0.82, 0.14, 0.12], [0, 0.36, -0.2], [0.82, 0.14, 0.12]];
-      S.line(pts[0], pts[1], P.primary, 2.2, 0.75);
-      S.line(pts[1], pts[2], P.bright, 2.2, 0.75);
-      S.line(pts[2], pts[0], P.accent, 1.6, 0.5, [5, 5]);
-      S.box(pts[0][0], pts[0][1], pts[0][2], 0.34, 0.34, 0.34, P.primary, 0.28, P.bright, 0.9);
-      S.label(pts[0][0], pts[0][1], pts[0][2] + 0.22, "{ }", P.white, 14, 0.95, 700);
-      S.label(pts[0][0], -0.42, pts[0][2], "code", P.primary, 11, 0.85);
-      drawCard3D(S, pts[1][0], pts[1][1], pts[1][2], 0.32, 0.44, calm ? 0 : Math.sin(t) * 0.12, P.accent, P.bright, 0.34);
-      S.label(pts[1][0], -0.42, pts[1][2], "playable", P.bright, 11, 0.85);
-      S.sphere(pts[2][0], pts[2][1], pts[2][2], 0.15, P.bright, 0.95, 1.4);
-      S.label(pts[2][0], -0.42, pts[2][2], "connection", P.accent, 11, 0.85);
+      const S = createStage(ctx, w, h, P, t, age, calm, { yaw: 0.28, pitch: 0.26, yawAmp: 0.09 });
+      S.floor(-0.82, 1.65, 0.33);
+
+      // Left: CS skills ({ } code cube)
+      const cs = [-0.94, 0.08, 0.06];
+      S.box(cs[0], cs[1], cs[2], 0.34, 0.34, 0.34, P.primary, 0.28, P.bright, 0.92);
+      S.label(cs[0], cs[1], cs[2] + 0.22, "{ }", P.white, 14, 0.96, 700);
+      S.label(cs[0], -0.44, cs[2], "CS skills", P.primary, 11, 0.9);
+
+      // Center: pursuing passions (fanned playing cards)
+      const fanTilt = calm ? 0 : Math.sin(t * 1.1) * 0.05;
+      drawCard3D(S, -0.11, 0.1, 0.04, 0.26, 0.38, -0.24 + fanTilt, P.accent, P.bright, 0.32);
+      drawCard3D(S, 0.0, 0.14, 0.0, 0.26, 0.38, fanTilt * 0.4, P.primary, P.white, 0.34);
+      drawCard3D(S, 0.11, 0.1, -0.04, 0.26, 0.38, 0.24 + fanTilt, P.gold, P.bright, 0.3);
+      S.label(0, -0.44, 0, "passions", P.bright, 11, 0.92);
+
+      // Right: learning computer networking along the way (hub + client nodes + live packets)
+      const net = [0.92, 0.08, 0.04];
+      S.ring(net[0], net[1], net[2], 0.34, "y", P.accent, 1.2, 0.45);
+      S.sphere(net[0], net[1], net[2], 0.1, P.bright, 0.96, 1.4);
+      const clients = [
+        [net[0] - 0.26, net[1] + 0.22, net[2] + 0.16],
+        [net[0] + 0.28, net[1] + 0.16, net[2] - 0.14],
+        [net[0] + 0.08, net[1] - 0.18, net[2] + 0.24],
+      ];
+      clients.forEach((c, i) => {
+        S.line(net, c, P.primary, 1.5, 0.72);
+        S.sphere(c[0], c[1], c[2], 0.052, i % 2 === 0 ? P.primary : P.accent, 0.95, 0.9);
+        const pkt = calm ? 0.5 : (t * 0.85 + i * 0.33) % 1;
+        S.sphere(lerp(net[0], c[0], pkt), lerp(net[1], c[1], pkt), lerp(net[2], c[2], pkt), 0.028, P.white, 0.95, 0.8);
+      });
+      S.label(net[0], -0.44, net[2], "computer networking", P.accent, 11, 0.92);
+
+      // Clean progression flow: CS skills → passions → computer networking
+      S.line([cs[0] + 0.22, 0.08, 0.05], [-0.26, 0.1, 0.03], P.primary, 2.0, 0.78);
+      S.line([0.26, 0.1, -0.02], [net[0] - 0.34, 0.08, 0.04], P.bright, 2.0, 0.78);
+      const u1 = calm ? 0.5 : (t * 0.65) % 1;
+      S.sphere(lerp(cs[0] + 0.22, -0.26, u1), lerp(0.08, 0.1, u1), 0.04, 0.032, P.bright, 0.95, 1.0);
+      S.sphere(lerp(0.26, net[0] - 0.34, u1), lerp(0.1, 0.08, u1), 0.01, 0.032, P.accent, 0.95, 1.0);
       S.render();
     },
   });
@@ -2015,6 +2095,22 @@ window.ArtifactWalkthrough = (() => {
 
     const findDocumentMeta = (src) => {
       if (!src) return null;
+      if (src === "assets/qfirenet/unet-architecture.svg") {
+        return {
+          type: "image",
+          src,
+          title: "QFireNet Hybrid U-Net Architecture",
+          caption: "Classical U-Net encoder/decoder with skip connections and a quantum bottleneck at the deepest 32×32 (c = 512) layer, adapted from Figure 4 of the QFireNet paper (arXiv:2607.14160v1).",
+        };
+      }
+      if (src === "assets/games/freaky-tiki-cart.jpg") {
+        return {
+          type: "image",
+          src,
+          title: "The Freaky Tiki Golf Cart",
+          caption: "The golf cart that inspired the name Freaky Tiki.",
+        };
+      }
       const list = [
         ...(art?.details || []),
         ...(art?.media || []).flatMap((g) => g.items || []),
@@ -2170,15 +2266,27 @@ window.ArtifactWalkthrough = (() => {
 
     const stepActionBtn = h(
       "button",
-      { type: "button", class: "pill-btn walkthrough__step-action", hidden: true },
+      { type: "button", class: "pill-btn walkthrough__float-action walkthrough__step-action", hidden: true },
       "Send pions"
     );
     const posterActionBtn = h(
       "button",
-      { type: "button", class: "pill-btn walkthrough__step-action walkthrough__poster-action", hidden: true },
+      { type: "button", class: "pill-btn walkthrough__float-action walkthrough__poster-action", hidden: true },
       U.viewPoster || "View research poster"
     );
-    const stepActionsRow = h("div", { class: "walkthrough__step-actions", hidden: true }, stepActionBtn, posterActionBtn);
+    const liveUrl = art?.cta?.url || "https://freaky-tiki.onrender.com";
+    const liveHost = liveUrl.replace(/^https?:\/\//, "");
+    const liveLinkBtn = h(
+      "a",
+      {
+        href: liveUrl,
+        target: "_blank",
+        rel: "noopener noreferrer",
+        class: "pill-btn pill-btn--cta walkthrough__float-action walkthrough__live-link-btn",
+        hidden: true,
+      },
+      liveHost
+    );
     const prevTourBtn = prevArt && onNextArtifactWalkthrough
       ? h(
           "button",
@@ -2208,6 +2316,16 @@ window.ArtifactWalkthrough = (() => {
         )
       : null;
     const closeBtn = h("button", { type: "button", class: "walkthrough__close", "aria-label": U.close }, "×");
+    const dockEl = h(
+      "div",
+      { class: "walkthrough__dock" },
+      progressEl,
+      dots,
+      titleEl,
+      bodyEl,
+      h("div", { class: "walkthrough__actions" }, prevTourBtn, prevBtn, nextBtn, nextTourBtn),
+      h("p", { class: "walkthrough__hint" }, U.skipHint)
+    );
 
     const panel = h(
       "div",
@@ -2224,18 +2342,11 @@ window.ArtifactWalkthrough = (() => {
       heroesEl,
       fxCanvas,
       docBtn,
+      stepActionBtn,
+      posterActionBtn,
+      liveLinkBtn,
       sidePanel,
-      h(
-        "div",
-        { class: "walkthrough__dock" },
-        progressEl,
-        dots,
-        titleEl,
-        bodyEl,
-        stepActionsRow,
-        h("div", { class: "walkthrough__actions" }, prevTourBtn, prevBtn, nextBtn, nextTourBtn),
-        h("p", { class: "walkthrough__hint" }, U.skipHint)
-      )
+      dockEl
     );
 
     const startIcon = h("span", { class: "walkthrough__start-icon", "aria-hidden": "true" });
@@ -2335,12 +2446,16 @@ window.ArtifactWalkthrough = (() => {
 
       const isPionStep = stage.fx === "lattice-pions" || stage.fx === "lattice-pions-glitch";
       const isPosterStep = artifactId === "lattice-qcd" && visual === "noise-map";
+      const isLiveLinkStep = artifactId === "games" && visual === "live-link";
       pionRun.active = false;
       pionRun.elapsed = 0;
       pionRun.count = 0;
       stepActionBtn.hidden = !isPionStep;
       posterActionBtn.hidden = !isPosterStep;
-      stepActionsRow.hidden = !isPionStep && !isPosterStep;
+      liveLinkBtn.hidden = !isLiveLinkStep;
+      stepActionBtn.classList.remove("is-placed");
+      posterActionBtn.classList.remove("is-placed");
+      liveLinkBtn.classList.remove("is-placed");
       if (isPionStep) {
         stepActionBtn.textContent = stage.fx === "lattice-pions-glitch" ? "Send pions (low → high momentum)" : "Send pions";
       } else {
@@ -2439,9 +2554,40 @@ window.ArtifactWalkthrough = (() => {
       const hgt = window.innerHeight;
       ctx.clearRect(0, 0, w, hgt);
       activeFrames.length = 0;
+      const anchors = {};
       const fxName = fxCanvas.dataset.fx;
       const fx = fxName && FX[fxName];
-      if (fx) fx(ctx, w, hgt, (engine?.t || ts / 1000), stepAge, calm, { pionRun, vacuumBox });
+      if (fx) fx(ctx, w, hgt, (engine?.t || ts / 1000), stepAge, calm, { pionRun, vacuumBox, anchors });
+
+      // Position floating interaction buttons near what they reference in the animation
+      const dockRect = dockEl.getBoundingClientRect();
+      const maxY = (dockRect.height > 0 ? dockRect.top : hgt - 200) - 34;
+      const minY = 66;
+      const placeFloat = (el, pt) => {
+        if (el.hidden || !pt || sidePanelOpen) {
+          el.classList.remove("is-placed");
+          return null;
+        }
+        const bw = el.offsetWidth || 160;
+        const bh = el.offsetHeight || 44;
+        const x = clamp(pt.x, bw * 0.5 + 14, w - bw * 0.5 - 14);
+        const y = clamp(pt.y, Math.max(minY, bh * 0.5 + 14), Math.max(minY, maxY - bh * 0.5));
+        el.style.left = `${x.toFixed(1)}px`;
+        el.style.top = `${y.toFixed(1)}px`;
+        el.classList.add("is-placed");
+        return { x, y, w: bw, h: bh };
+      };
+      const pionBox = placeFloat(stepActionBtn, anchors.pion);
+      const posterBox = placeFloat(posterActionBtn, anchors.poster);
+      if (pionBox && posterBox) {
+        const overlapX = Math.abs(pionBox.x - posterBox.x) < (pionBox.w + posterBox.w) * 0.5 + 12;
+        const overlapY = Math.abs(pionBox.y - posterBox.y) < (pionBox.h + posterBox.h) * 0.5 + 10;
+        if (overlapX && overlapY) {
+          const altY = clamp(pionBox.y - (pionBox.h + posterBox.h) * 0.5 - 12, minY, maxY);
+          posterActionBtn.style.top = `${altY.toFixed(1)}px`;
+        }
+      }
+      placeFloat(liveLinkBtn, anchors.liveLink);
 
       // Update top-left hover icon button over 3D framed documents
       let hit = null;
