@@ -504,11 +504,15 @@ window.ArtifactWalkthrough = (() => {
     tropical: { primary: [45, 212, 191], bright: [163, 230, 53], accent: [251, 146, 60], hot: [244, 114, 182], gold: [251, 191, 36], white: [255, 247, 238], bg: [5, 11, 13] },
   };
 
+  const stageMetrics = { top: 64, bottom: 160 };
+
   function createStage(ctx, w, h, pal, t, age, calm, opts = {}) {
-    const dockH = Math.min(220, Math.max(150, h * 0.25));
+    const topPad = stageMetrics.top || 64;
+    const botPad = stageMetrics.bottom || Math.min(200, Math.max(115, h * 0.22));
+    const availH = Math.max(160, h - topPad - botPad);
     const cx = w * 0.5;
-    const cy = Math.max(105, (h - dockH) * 0.51);
-    const scale = Math.min(w * 0.4, (h - dockH) * 0.44, 270);
+    const cy = topPad + availH * 0.51;
+    const scale = Math.min(w * 0.39, availH * 0.43, 270);
     const fov = opts.fov ?? 4.6;
     const enter = ease(age / 0.7);
     const sway = calm ? 0 : 1;
@@ -2316,14 +2320,14 @@ window.ArtifactWalkthrough = (() => {
         )
       : null;
     const closeBtn = h("button", { type: "button", class: "walkthrough__close", "aria-label": U.close }, "×");
+    const topBar = h("div", { class: "walkthrough__topbar" }, prevTourBtn, prevBtn, nextBtn, nextTourBtn);
+    const metaRow = h("div", { class: "walkthrough__meta" }, progressEl, dots);
     const dockEl = h(
       "div",
       { class: "walkthrough__dock" },
-      progressEl,
-      dots,
+      metaRow,
       titleEl,
       bodyEl,
-      h("div", { class: "walkthrough__actions" }, prevTourBtn, prevBtn, nextBtn, nextTourBtn),
       h("p", { class: "walkthrough__hint" }, U.skipHint)
     );
 
@@ -2337,6 +2341,7 @@ window.ArtifactWalkthrough = (() => {
         "aria-hidden": "true",
         hidden: true,
       },
+      topBar,
       closeBtn,
       boxHost,
       heroesEl,
@@ -2553,6 +2558,21 @@ window.ArtifactWalkthrough = (() => {
       const w = window.innerWidth;
       const hgt = window.innerHeight;
       ctx.clearRect(0, 0, w, hgt);
+      // Keep 3D stage & box clearance synced to the actual dock and top-bar heights on every resolution
+      const dockRect = dockEl.getBoundingClientRect();
+      const topRect = topBar.getBoundingClientRect();
+      const closeRect = closeBtn.getBoundingClientRect();
+      const liveTop = Math.ceil(Math.max(topRect.bottom, closeRect.bottom, 56) + 12);
+      const liveBottom = Math.ceil((dockRect.height > 0 ? hgt - dockRect.top : 140) + 14);
+      if (stageMetrics.top !== liveTop) {
+        stageMetrics.top = liveTop;
+        panel.style.setProperty("--wt-top-space", `${liveTop}px`);
+      }
+      if (stageMetrics.bottom !== liveBottom) {
+        stageMetrics.bottom = liveBottom;
+        panel.style.setProperty("--wt-dock-space", `${liveBottom}px`);
+      }
+
       activeFrames.length = 0;
       const anchors = {};
       const fxName = fxCanvas.dataset.fx;
@@ -2560,9 +2580,8 @@ window.ArtifactWalkthrough = (() => {
       if (fx) fx(ctx, w, hgt, (engine?.t || ts / 1000), stepAge, calm, { pionRun, vacuumBox, anchors });
 
       // Position floating interaction buttons near what they reference in the animation
-      const dockRect = dockEl.getBoundingClientRect();
-      const maxY = (dockRect.height > 0 ? dockRect.top : hgt - 200) - 34;
-      const minY = 66;
+      const maxY = (dockRect.height > 0 ? dockRect.top : hgt - 160) - 28;
+      const minY = Math.max(66, liveTop + 14);
       const placeFloat = (el, pt) => {
         if (el.hidden || !pt || sidePanelOpen) {
           el.classList.remove("is-placed");
