@@ -1,0 +1,184 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="5350" height="590" viewBox="0 0 5350 590" role="img" aria-labelledby="title desc">
+<title id="title">Long horizontal Clifford+T decomposition of a three-controlled NOT</title>
+<desc id="desc">A three-controlled NOT acting on a,b,c and targeting t, with clean ancilla q, equals one continuous five-wire Clifford-plus-T circuit. First a Toffoli is decomposed into Hadamard, CNOT and T/T dagger gates to compute a AND b into q, then a second decomposed Toffoli flips t conditional on q and c, and finally the first Toffoli is repeated to clear q. 18 CNOT, 21 T or T dagger, 6 H, one clean ancilla.</desc>
+<style>
+.wire,.connector{stroke:#000;stroke-width:2.4;fill:none;stroke-linecap:round}
+.control{fill:#000}
+.target{fill:#fff;stroke:#000;stroke-width:2.4}
+.gatebox{fill:#fff;stroke:#000;stroke-width:2.4}
+.title,.segment,.lab,.gtext,.eq{font-family:"DejaVu Serif",Georgia,serif;fill:#000}
+.title{font-size:33px;font-weight:600}.segment{font-size:29px}.lab{font-size:34px;font-style:italic}.gtext{font-size:30px}.eq{font-size:56px}
+.separator{stroke:#333;stroke-width:1.7;stroke-dasharray:6 10}
+</style>
+<rect x="0" y="0" width="5350" height="590" fill="#fff"/>
+<text x="240" y="100" text-anchor="middle" class="title">C³X</text>
+<text x="490" y="359" text-anchor="middle" class="eq">=</text>
+<text x="1294" y="107" text-anchor="middle" class="segment">1. Compute  q ⊕= ab</text>
+<text x="2854" y="107" text-anchor="middle" class="segment">2. Apply  t ⊕= qc</text>
+<text x="4414" y="107" text-anchor="middle" class="segment">3. Uncompute  q ⊕= ab</text>
+<line x1="120" y1="228" x2="5255" y2="228" class="wire"/>
+<text x="95" y="239" class="lab" text-anchor="end">a</text>
+<line x1="120" y1="286" x2="5255" y2="286" class="wire"/>
+<text x="95" y="297" class="lab" text-anchor="end">b</text>
+<line x1="120" y1="344" x2="5255" y2="344" class="wire"/>
+<text x="95" y="355" class="lab" text-anchor="end">c</text>
+<line x1="120" y1="402" x2="5255" y2="402" class="wire"/>
+<text x="95" y="413" class="lab" text-anchor="end">t</text>
+<line x1="120" y1="460" x2="5255" y2="460" class="wire"/>
+<text x="95" y="471" class="lab" text-anchor="end">q</text>
+<line x1="275" y1="228" x2="275" y2="402" class="connector"/>
+<circle cx="275" cy="228" r="8" class="control"/>
+<circle cx="275" cy="286" r="8" class="control"/>
+<circle cx="275" cy="344" r="8" class="control"/>
+<circle cx="275" cy="402" r="20" class="target"/>
+<line x1="255" y1="402" x2="295" y2="402" class="connector"/>
+<line x1="275" y1="382" x2="275" y2="422" class="connector"/>
+<rect x="430" y="198" width="125" height="300" fill="#fff"/>
+<text x="493" y="363" text-anchor="middle" class="eq">=</text>
+<rect x="587" y="432" width="56" height="56" rx="1" class="gatebox"/>
+<text x="615" y="471" class="gtext" text-anchor="middle">H</text>
+<line x1="712" y1="286" x2="712" y2="460" class="connector"/>
+<circle cx="712" cy="286" r="8" class="control"/>
+<circle cx="712" cy="460" r="20" class="target"/>
+<line x1="692" y1="460" x2="732" y2="460" class="connector"/>
+<line x1="712" y1="440" x2="712" y2="480" class="connector"/>
+<rect x="781" y="432" width="56" height="56" rx="1" class="gatebox"/>
+<text x="809" y="471" class="gtext" text-anchor="middle">T†</text>
+<line x1="906" y1="228" x2="906" y2="460" class="connector"/>
+<circle cx="906" cy="228" r="8" class="control"/>
+<circle cx="906" cy="460" r="20" class="target"/>
+<line x1="886" y1="460" x2="926" y2="460" class="connector"/>
+<line x1="906" y1="440" x2="906" y2="480" class="connector"/>
+<rect x="975" y="432" width="56" height="56" rx="1" class="gatebox"/>
+<text x="1003" y="471" class="gtext" text-anchor="middle">T</text>
+<line x1="1100" y1="286" x2="1100" y2="460" class="connector"/>
+<circle cx="1100" cy="286" r="8" class="control"/>
+<circle cx="1100" cy="460" r="20" class="target"/>
+<line x1="1080" y1="460" x2="1120" y2="460" class="connector"/>
+<line x1="1100" y1="440" x2="1100" y2="480" class="connector"/>
+<rect x="1169" y="432" width="56" height="56" rx="1" class="gatebox"/>
+<text x="1197" y="471" class="gtext" text-anchor="middle">T†</text>
+<line x1="1294" y1="228" x2="1294" y2="460" class="connector"/>
+<circle cx="1294" cy="228" r="8" class="control"/>
+<circle cx="1294" cy="460" r="20" class="target"/>
+<line x1="1274" y1="460" x2="1314" y2="460" class="connector"/>
+<line x1="1294" y1="440" x2="1294" y2="480" class="connector"/>
+<rect x="1363" y="258" width="56" height="56" rx="1" class="gatebox"/>
+<text x="1391" y="297" class="gtext" text-anchor="middle">T</text>
+<rect x="1460" y="432" width="56" height="56" rx="1" class="gatebox"/>
+<text x="1488" y="471" class="gtext" text-anchor="middle">T</text>
+<rect x="1557" y="432" width="56" height="56" rx="1" class="gatebox"/>
+<text x="1585" y="471" class="gtext" text-anchor="middle">H</text>
+<line x1="1682" y1="228" x2="1682" y2="286" class="connector"/>
+<circle cx="1682" cy="228" r="8" class="control"/>
+<circle cx="1682" cy="286" r="20" class="target"/>
+<line x1="1662" y1="286" x2="1702" y2="286" class="connector"/>
+<line x1="1682" y1="266" x2="1682" y2="306" class="connector"/>
+<rect x="1751" y="200" width="56" height="56" rx="1" class="gatebox"/>
+<text x="1779" y="239" class="gtext" text-anchor="middle">T</text>
+<rect x="1848" y="258" width="56" height="56" rx="1" class="gatebox"/>
+<text x="1876" y="297" class="gtext" text-anchor="middle">T†</text>
+<line x1="1973" y1="228" x2="1973" y2="286" class="connector"/>
+<circle cx="1973" cy="228" r="8" class="control"/>
+<circle cx="1973" cy="286" r="20" class="target"/>
+<line x1="1953" y1="286" x2="1993" y2="286" class="connector"/>
+<line x1="1973" y1="266" x2="1973" y2="306" class="connector"/>
+<line x1="2055" y1="164" x2="2055" y2="495" class="separator"/>
+<rect x="2147" y="374" width="56" height="56" rx="1" class="gatebox"/>
+<text x="2175" y="413" class="gtext" text-anchor="middle">H</text>
+<line x1="2272" y1="344" x2="2272" y2="402" class="connector"/>
+<circle cx="2272" cy="344" r="8" class="control"/>
+<circle cx="2272" cy="402" r="20" class="target"/>
+<line x1="2252" y1="402" x2="2292" y2="402" class="connector"/>
+<line x1="2272" y1="382" x2="2272" y2="422" class="connector"/>
+<rect x="2341" y="374" width="56" height="56" rx="1" class="gatebox"/>
+<text x="2369" y="413" class="gtext" text-anchor="middle">T†</text>
+<line x1="2466" y1="460" x2="2466" y2="402" class="connector"/>
+<circle cx="2466" cy="460" r="8" class="control"/>
+<circle cx="2466" cy="402" r="20" class="target"/>
+<line x1="2446" y1="402" x2="2486" y2="402" class="connector"/>
+<line x1="2466" y1="382" x2="2466" y2="422" class="connector"/>
+<rect x="2535" y="374" width="56" height="56" rx="1" class="gatebox"/>
+<text x="2563" y="413" class="gtext" text-anchor="middle">T</text>
+<line x1="2660" y1="344" x2="2660" y2="402" class="connector"/>
+<circle cx="2660" cy="344" r="8" class="control"/>
+<circle cx="2660" cy="402" r="20" class="target"/>
+<line x1="2640" y1="402" x2="2680" y2="402" class="connector"/>
+<line x1="2660" y1="382" x2="2660" y2="422" class="connector"/>
+<rect x="2729" y="374" width="56" height="56" rx="1" class="gatebox"/>
+<text x="2757" y="413" class="gtext" text-anchor="middle">T†</text>
+<line x1="2854" y1="460" x2="2854" y2="402" class="connector"/>
+<circle cx="2854" cy="460" r="8" class="control"/>
+<circle cx="2854" cy="402" r="20" class="target"/>
+<line x1="2834" y1="402" x2="2874" y2="402" class="connector"/>
+<line x1="2854" y1="382" x2="2854" y2="422" class="connector"/>
+<rect x="2923" y="316" width="56" height="56" rx="1" class="gatebox"/>
+<text x="2951" y="355" class="gtext" text-anchor="middle">T</text>
+<rect x="3020" y="374" width="56" height="56" rx="1" class="gatebox"/>
+<text x="3048" y="413" class="gtext" text-anchor="middle">T</text>
+<rect x="3117" y="374" width="56" height="56" rx="1" class="gatebox"/>
+<text x="3145" y="413" class="gtext" text-anchor="middle">H</text>
+<line x1="3242" y1="460" x2="3242" y2="344" class="connector"/>
+<circle cx="3242" cy="460" r="8" class="control"/>
+<circle cx="3242" cy="344" r="20" class="target"/>
+<line x1="3222" y1="344" x2="3262" y2="344" class="connector"/>
+<line x1="3242" y1="324" x2="3242" y2="364" class="connector"/>
+<rect x="3311" y="432" width="56" height="56" rx="1" class="gatebox"/>
+<text x="3339" y="471" class="gtext" text-anchor="middle">T</text>
+<rect x="3408" y="316" width="56" height="56" rx="1" class="gatebox"/>
+<text x="3436" y="355" class="gtext" text-anchor="middle">T†</text>
+<line x1="3533" y1="460" x2="3533" y2="344" class="connector"/>
+<circle cx="3533" cy="460" r="8" class="control"/>
+<circle cx="3533" cy="344" r="20" class="target"/>
+<line x1="3513" y1="344" x2="3553" y2="344" class="connector"/>
+<line x1="3533" y1="324" x2="3533" y2="364" class="connector"/>
+<line x1="3615" y1="164" x2="3615" y2="495" class="separator"/>
+<rect x="3707" y="432" width="56" height="56" rx="1" class="gatebox"/>
+<text x="3735" y="471" class="gtext" text-anchor="middle">H</text>
+<line x1="3832" y1="286" x2="3832" y2="460" class="connector"/>
+<circle cx="3832" cy="286" r="8" class="control"/>
+<circle cx="3832" cy="460" r="20" class="target"/>
+<line x1="3812" y1="460" x2="3852" y2="460" class="connector"/>
+<line x1="3832" y1="440" x2="3832" y2="480" class="connector"/>
+<rect x="3901" y="432" width="56" height="56" rx="1" class="gatebox"/>
+<text x="3929" y="471" class="gtext" text-anchor="middle">T†</text>
+<line x1="4026" y1="228" x2="4026" y2="460" class="connector"/>
+<circle cx="4026" cy="228" r="8" class="control"/>
+<circle cx="4026" cy="460" r="20" class="target"/>
+<line x1="4006" y1="460" x2="4046" y2="460" class="connector"/>
+<line x1="4026" y1="440" x2="4026" y2="480" class="connector"/>
+<rect x="4095" y="432" width="56" height="56" rx="1" class="gatebox"/>
+<text x="4123" y="471" class="gtext" text-anchor="middle">T</text>
+<line x1="4220" y1="286" x2="4220" y2="460" class="connector"/>
+<circle cx="4220" cy="286" r="8" class="control"/>
+<circle cx="4220" cy="460" r="20" class="target"/>
+<line x1="4200" y1="460" x2="4240" y2="460" class="connector"/>
+<line x1="4220" y1="440" x2="4220" y2="480" class="connector"/>
+<rect x="4289" y="432" width="56" height="56" rx="1" class="gatebox"/>
+<text x="4317" y="471" class="gtext" text-anchor="middle">T†</text>
+<line x1="4414" y1="228" x2="4414" y2="460" class="connector"/>
+<circle cx="4414" cy="228" r="8" class="control"/>
+<circle cx="4414" cy="460" r="20" class="target"/>
+<line x1="4394" y1="460" x2="4434" y2="460" class="connector"/>
+<line x1="4414" y1="440" x2="4414" y2="480" class="connector"/>
+<rect x="4483" y="258" width="56" height="56" rx="1" class="gatebox"/>
+<text x="4511" y="297" class="gtext" text-anchor="middle">T</text>
+<rect x="4580" y="432" width="56" height="56" rx="1" class="gatebox"/>
+<text x="4608" y="471" class="gtext" text-anchor="middle">T</text>
+<rect x="4677" y="432" width="56" height="56" rx="1" class="gatebox"/>
+<text x="4705" y="471" class="gtext" text-anchor="middle">H</text>
+<line x1="4802" y1="228" x2="4802" y2="286" class="connector"/>
+<circle cx="4802" cy="228" r="8" class="control"/>
+<circle cx="4802" cy="286" r="20" class="target"/>
+<line x1="4782" y1="286" x2="4822" y2="286" class="connector"/>
+<line x1="4802" y1="266" x2="4802" y2="306" class="connector"/>
+<rect x="4871" y="200" width="56" height="56" rx="1" class="gatebox"/>
+<text x="4899" y="239" class="gtext" text-anchor="middle">T</text>
+<rect x="4968" y="258" width="56" height="56" rx="1" class="gatebox"/>
+<text x="4996" y="297" class="gtext" text-anchor="middle">T†</text>
+<line x1="5093" y1="228" x2="5093" y2="286" class="connector"/>
+<circle cx="5093" cy="228" r="8" class="control"/>
+<circle cx="5093" cy="286" r="20" class="target"/>
+<line x1="5073" y1="286" x2="5113" y2="286" class="connector"/>
+<line x1="5093" y1="266" x2="5093" y2="306" class="connector"/>
+</svg>
