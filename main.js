@@ -93,7 +93,7 @@
 
   const Settings = {
     music: false, // off by default
-    sound: false, // off by default
+    sound: true, // on by default
     reducedMotion: false,
     _subs: new Set(),
 
@@ -101,7 +101,7 @@
       const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
       const saved = store.get(STORAGE_KEYS.reducedMotion);
       this.reducedMotion = saved === null ? mq.matches : saved === "1";
-      this.sound = store.get(STORAGE_KEYS.sound) === "1";
+      this.sound = store.get(STORAGE_KEYS.sound) !== "0";
       this.music = store.get(STORAGE_KEYS.music) === "1";
       // Follow OS changes until the visitor makes an explicit choice.
       mq.addEventListener?.("change", (e) => {
